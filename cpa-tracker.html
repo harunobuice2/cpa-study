@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CPA Study">
+<meta name="theme-color" content="#0a0c12">
+<title>CPA Study</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0c12;
+  --surface: #13161f;
+  --surface2: #1c2030;
+  --border: #252a3a;
+  --accent: #5b8dee;
+  --green: #34d87a;
+  --red: #ff4d6a;
+  --orange: #ff9f43;
+  --yellow: #ffd060;
+  --text: #eef0f8;
+  --text2: #7a8299;
+  --text3: #3d4460;
+  --safe-top: env(safe-area-inset-top, 44px);
+  --safe-bottom: env(safe-area-inset-bottom, 20px);
+  --tab-h: 68px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; background: var(--bg); font-family: 'Noto Sans JP', sans-serif; color: var(--text); -webkit-font-smoothing: antialiased; }
+#app { display: flex; flex-direction: column; height: 100%; max-width: 430px; margin: 0 auto; position: relative; }
+.status-bar { height: var(--safe-top); background: var(--bg); flex-shrink: 0; }
+.header { background: var(--bg); padding: 10px 20px 12px; flex-shrink: 0; border-bottom: 1px solid var(--border); }
+.header-top { display: flex; align-items: center; justify-content: space-between; }
+.header-title { font-family: 'DM Mono', monospace; font-size: 18px; font-weight: 500; color: var(--text); letter-spacing: 1px; }
+.header-title span { color: var(--accent); }
+.header-date { font-size: 12px; color: var(--text3); font-family: 'DM Mono', monospace; }
+.header-sub { margin-top: 14px; display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
+.header-sub::-webkit-scrollbar { display: none; }
+.chip { flex-shrink: 0; padding: 6px 14px; border-radius: 20px; border: 1.5px solid var(--border); background: none; color: var(--text2); font-size: 12px; font-family: 'Noto Sans JP', sans-serif; cursor: pointer; transition: all 0.15s; white-space: nowrap; display: flex; align-items: center; gap: 5px; }
+.chip.active { border-color: transparent; color: #fff; }
+.chip-dot { width: 7px; height: 7px; border-radius: 50%; }
+.content { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 16px 16px calc(var(--tab-h) + var(--safe-bottom) + 16px); }
+.stats-strip { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; margin-bottom: 16px; }
+.stat-box { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px 10px; text-align: center; }
+.stat-n { font-family: 'DM Mono', monospace; font-size: 20px; font-weight: 500; line-height: 1; margin-bottom: 4px; }
+.stat-l { font-size: 10px; color: var(--text3); }
+.review-banner { background: rgba(255,159,67,0.1); border: 1px solid rgba(255,159,67,0.3); border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; font-size: 13px; color: var(--orange); display: flex; align-items: center; gap: 8px; }
+.section-hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.section-title { font-size: 13px; color: var(--text2); font-weight: 500; }
+.section-count { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--text3); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; margin-bottom: 10px; overflow: hidden; transition: transform 0.1s; position: relative; }
+.card:active { transform: scale(0.985); }
+.card-left-bar { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; border-radius: 16px 0 0 16px; }
+.card-main { padding: 14px 14px 14px 18px; }
+.card-top { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+.card-info { flex: 1; min-width: 0; }
+.card-name { font-size: 14px; font-weight: 500; line-height: 1.3; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.subject-tag { font-size: 10px; padding: 2px 7px; border-radius: 4px; font-weight: 500; }
+.num-tag { font-size: 10px; color: var(--text3); font-family: 'DM Mono', monospace; }
+.status-pill { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 500; flex-shrink: 0; }
+.s-未着手 { background: rgba(122,130,153,0.15); color: var(--text2); }
+.s-進行中 { background: rgba(91,141,238,0.15); color: var(--accent); }
+.s-完了   { background: rgba(52,216,122,0.15); color: var(--green); }
+.card-mastery { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.mastery-bar { flex: 1; height: 4px; background: var(--surface2); border-radius: 2px; overflow: hidden; }
+.mastery-fill { height: 100%; border-radius: 2px; transition: width 0.4s ease; }
+.mastery-pct { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text2); width: 32px; text-align: right; flex-shrink: 0; }
+.card-history { display: flex; align-items: center; gap: 4px; margin-bottom: 12px; }
+.hdot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.hdot.c { background: var(--green); }
+.hdot.w { background: var(--red); }
+.history-empty { font-size: 11px; color: var(--text3); }
+.card-dates { display: flex; gap: 12px; font-size: 11px; color: var(--text3); margin-bottom: 12px; }
+.card-dates span { color: var(--text2); }
+.overdue { color: var(--red) !important; }
+.soon { color: var(--orange) !important; }
+.card-actions { display: flex; gap: 8px; }
+.act-btn { flex: 1; padding: 9px 0; border-radius: 10px; border: 1.5px solid var(--border); background: none; font-family: 'Noto Sans JP', sans-serif; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.15s; display: flex; align-items: center; justify-content: center; gap: 5px; }
+.act-btn.correct { color: var(--green); border-color: rgba(52,216,122,0.3); background: rgba(52,216,122,0.07); }
+.act-btn.wrong { color: var(--red); border-color: rgba(255,77,106,0.3); background: rgba(255,77,106,0.07); }
+.act-btn.edit { flex: 0; padding: 9px 14px; color: var(--text2); }
+.review-tag { background: rgba(255,159,67,0.15); color: var(--orange); font-size: 10px; padding: 2px 7px; border-radius: 4px; font-weight: 500; }
+.empty { text-align: center; padding: 60px 20px; color: var(--text3); }
+.empty-icon { font-size: 44px; margin-bottom: 12px; }
+.empty p { font-size: 13px; line-height: 1.6; }
+.tab-bar { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; height: calc(var(--tab-h) + var(--safe-bottom)); padding-bottom: var(--safe-bottom); background: rgba(13,15,20,0.92); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-top: 1px solid var(--border); display: flex; align-items: flex-start; padding-top: 8px; z-index: 100; }
+.tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: none; cursor: pointer; padding: 4px 0; transition: all 0.15s; }
+.tab-icon { font-size: 22px; line-height: 1; }
+.tab-label { font-size: 10px; color: var(--text3); font-family: 'Noto Sans JP', sans-serif; }
+.tab.active .tab-label { color: var(--accent); }
+.fab { position: fixed; bottom: calc(var(--tab-h) + var(--safe-bottom) + 16px); right: calc(50% - 215px + 16px); width: 52px; height: 52px; border-radius: 16px; background: var(--accent); border: none; color: white; font-size: 24px; cursor: pointer; box-shadow: 0 4px 20px rgba(91,141,238,0.5); display: flex; align-items: center; justify-content: center; z-index: 99; transition: transform 0.15s, box-shadow 0.15s; }
+@media (max-width: 430px) { .fab { right: 16px; } }
+.fab:active { transform: scale(0.92); }
+.sheet-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 200; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); align-items: flex-end; justify-content: center; }
+.sheet-overlay.open { display: flex; }
+.sheet { width: 100%; max-width: 430px; background: var(--surface); border-radius: 24px 24px 0 0; padding: 0 20px calc(var(--safe-bottom) + 20px); max-height: 92vh; overflow-y: auto; animation: slideUp 0.3s cubic-bezier(.32,.72,0,1); }
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.sheet-handle { width: 36px; height: 4px; background: var(--border); border-radius: 2px; margin: 12px auto 20px; }
+.sheet-title { font-size: 17px; font-weight: 700; margin-bottom: 20px; }
+.form-group { margin-bottom: 14px; }
+.form-label { display: block; font-size: 12px; color: var(--text2); margin-bottom: 6px; }
+.form-input, .form-select { width: 100%; padding: 12px 14px; background: var(--surface2); border: 1.5px solid var(--border); border-radius: 12px; color: var(--text); font-family: 'Noto Sans JP', sans-serif; font-size: 15px; outline: none; -webkit-appearance: none; transition: border-color 0.15s; }
+.form-input:focus, .form-select:focus { border-color: var(--accent); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.seg-control { display: flex; background: var(--surface2); border-radius: 10px; padding: 3px; gap: 3px; }
+.seg-btn { flex: 1; padding: 8px 4px; border-radius: 8px; border: none; background: none; color: var(--text2); font-size: 12px; font-family: 'Noto Sans JP', sans-serif; cursor: pointer; transition: all 0.15s; }
+.seg-btn.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.3); }
+.sheet-btns { display: flex; gap: 10px; margin-top: 20px; }
+.btn-cancel { flex: 1; padding: 14px; border-radius: 14px; border: 1.5px solid var(--border); background: none; color: var(--text2); font-family: 'Noto Sans JP', sans-serif; font-size: 15px; cursor: pointer; }
+.btn-save { flex: 2; padding: 14px; border-radius: 14px; border: none; background: var(--accent); color: white; font-family: 'Noto Sans JP', sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; }
+.btn-delete { width: 100%; padding: 14px; border-radius: 14px; border: 1.5px solid rgba(255,77,106,0.3); background: rgba(255,77,106,0.07); color: var(--red); font-family: 'Noto Sans JP', sans-serif; font-size: 15px; cursor: pointer; margin-top: 8px; }
+.page { display: none; }
+.page.active { display: block; }
+.graph-section { margin-bottom: 24px; }
+.graph-title { font-size: 13px; color: var(--text2); margin-bottom: 12px; font-weight: 500; }
+.bar-chart { display: flex; align-items: flex-end; gap: 8px; height: 120px; }
+.bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
+.bar-fill { width: 100%; border-radius: 6px 6px 0 0; min-height: 4px; transition: height 0.4s ease; }
+.bar-label { font-size: 9px; color: var(--text3); text-align: center; line-height: 1.2; }
+.bar-val { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text2); }
+.progress-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.progress-name { font-size: 12px; color: var(--text2); width: 56px; flex-shrink: 0; }
+.progress-bar { flex: 1; height: 8px; background: var(--surface2); border-radius: 4px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 4px; transition: width 0.4s ease; }
+.progress-pct { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text2); width: 28px; text-align: right; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="status-bar"></div>
+  <div class="header">
+    <div class="header-top">
+      <div class="header-title">CPA<span>.</span>Study</div>
+      <div class="header-date" id="hdr-date"></div>
+    </div>
+    <div class="header-sub" id="subject-chips"></div>
+  </div>
+  <div class="content">
+    <div class="page active" id="page-home">
+      <div class="stats-strip" id="stats-strip"></div>
+      <div class="review-banner" id="review-banner" style="display:none">🔔 <span id="review-text"></span></div>
+      <div class="section-hd">
+        <div class="section-title" id="section-title">すべての論点</div>
+        <div class="section-count" id="section-count"></div>
+      </div>
+      <div id="cards"></div>
+    </div>
+    <div class="page" id="page-graph">
+      <div class="graph-section">
+        <div class="graph-title">科目別 論点数</div>
+        <div class="bar-chart" id="bar-chart"></div>
+      </div>
+      <div class="graph-section">
+        <div class="graph-title">科目別 習熟度（平均）</div>
+        <div id="mastery-bars"></div>
+      </div>
+      <div class="graph-section">
+        <div class="graph-title">ステータス内訳</div>
+        <div id="status-bars"></div>
+      </div>
+    </div>
+  </div>
+  <div class="tab-bar">
+    <button class="tab active" id="tab-home" onclick="switchTab('home')">
+      <div class="tab-icon">📚</div><div class="tab-label">論点</div>
+    </button>
+    <button class="tab" id="tab-graph" onclick="switchTab('graph')">
+      <div class="tab-icon">📊</div><div class="tab-label">分析</div>
+    </button>
+  </div>
+  <button class="fab" id="fab" onclick="openSheet(null)">＋</button>
+</div>
+
+<div class="sheet-overlay" id="overlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="sheet-title">論点を追加</div>
+    <div class="form-group">
+      <div class="form-label">科目</div>
+      <select class="form-select" id="f-subject">
+        <option>財務会計</option><option>財務理論</option><option>管理会計</option><option>企業法</option><option>監査論</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <div class="form-label">論点名</div>
+      <input class="form-input" type="text" id="f-name" placeholder="例：貸倒引当金Ⅱ">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <div class="form-label">問題番号</div>
+        <input class="form-input" type="text" id="f-number" placeholder="12-3">
+      </div>
+      <div class="form-group">
+        <div class="form-label">習熟度 %</div>
+        <input class="form-input" type="number" id="f-mastery" min="0" max="100" value="0">
+      </div>
+    </div>
+    <div class="form-group">
+      <div class="form-label">ステータス</div>
+      <div class="seg-control" id="seg">
+        <button class="seg-btn active" onclick="setSeg(this,'未着手')">未着手</button>
+        <button class="seg-btn" onclick="setSeg(this,'進行中')">進行中</button>
+        <button class="seg-btn" onclick="setSeg(this,'完了')">完了</button>
+      </div>
+      <input type="hidden" id="f-status" value="未着手">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <div class="form-label">最終学習日</div>
+        <input class="form-input" type="date" id="f-studied">
+      </div>
+      <div class="form-group">
+        <div class="form-label">次回復習日</div>
+        <input class="form-input" type="date" id="f-review">
+      </div>
+    </div>
+    <div class="sheet-btns">
+      <button class="btn-cancel" onclick="closeSheet()">キャンセル</button>
+      <button class="btn-save" onclick="saveItem()">保存</button>
+    </div>
+    <button class="btn-delete" id="btn-delete" style="display:none" onclick="deleteItem()">この論点を削除</button>
+  </div>
+</div>
+
+<script>
+const SUBJECTS = ['財務会計','財務理論','管理会計','企業法','監査論'];
+const COLS = {'財務会計':'#5b8dee','財務理論':'#a78bfa','管理会計':'#34d87a','企業法':'#ff9f43','監査論':'#ff4d6a'};
+
+let items = JSON.parse(localStorage.getItem('cpa_v2')||'[]');
+let currentSubject = 'all';
+let editingId = null;
+
+const save = () => localStorage.setItem('cpa_v2', JSON.stringify(items));
+const today = () => new Date().toISOString().split('T')[0];
+
+function init() {
+  const d = new Date();
+  document.getElementById('hdr-date').textContent =
+    d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0');
+  buildChips(); renderHome();
+}
+
+function buildChips() {
+  const w = document.getElementById('subject-chips');
+  w.innerHTML = '';
+  const mkChip = (label, val, col) => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (currentSubject===val?' active':'');
+    if (currentSubject===val && col) { b.style.background=col+'33'; b.style.borderColor=col; b.style.color=col; }
+    if (currentSubject===val && !col) { b.style.background='#2a2f3d'; }
+    b.innerHTML = col ? `<span class="chip-dot" style="background:${col}"></span>${label}` : label;
+    b.onclick = () => { currentSubject=val; buildChips(); renderHome(); };
+    w.appendChild(b);
+  };
+  mkChip('すべて','all',null);
+  SUBJECTS.forEach(s => mkChip(s,s,COLS[s]));
+}
+
+function getFiltered() {
+  return currentSubject==='all' ? items : items.filter(i=>i.subject===currentSubject);
+}
+
+function renderHome() {
+  renderStats(); renderCards();
+}
+
+function renderStats() {
+  const done = items.filter(i=>i.status==='完了').length;
+  let ok=0,tot=0;
+  items.forEach(i=>(i.history||[]).forEach(h=>{tot++;if(h==='correct')ok++;}));
+  const rv = items.filter(i=>i.reviewDate&&i.reviewDate<=today()).length;
+  document.getElementById('stats-strip').innerHTML = `
+    <div class="stat-box"><div class="stat-n" style="color:var(--accent)">${items.length}</div><div class="stat-l">論点数</div></div>
+    <div class="stat-box"><div class="stat-n" style="color:var(--green)">${done}</div><div class="stat-l">完了</div></div>
+    <div class="stat-box"><div class="stat-n" style="color:var(--yellow)">${tot?Math.round(ok/tot*100)+'%':'—'}</div><div class="stat-l">正解率</div></div>
+    <div class="stat-box"><div class="stat-n" style="color:var(--red)">${rv}</div><div class="stat-l">要復習</div></div>`;
+  const rb = document.getElementById('review-banner');
+  if (rv>0) { rb.style.display='flex'; document.getElementById('review-text').textContent=`今日の復習 ${rv} 件あります`; }
+  else rb.style.display='none';
+}
+
+function renderCards() {
+  const filtered = getFiltered();
+  document.getElementById('section-title').textContent = currentSubject==='all'?'すべての論点':currentSubject;
+  document.getElementById('section-count').textContent = filtered.length+' 件';
+  const c = document.getElementById('cards');
+  if (!filtered.length) {
+    c.innerHTML='<div class="empty"><div class="empty-icon">📖</div><p>論点がありません。<br>右下の ＋ から追加してください。</p></div>';
+    return;
+  }
+  const td = today();
+  c.innerHTML = filtered.map(item=>{
+    const col=COLS[item.subject]||'#5b8dee';
+    const m=item.mastery||0;
+    const mc=m>=80?'#34d87a':m>=50?'#5b8dee':m>=20?'#ff9f43':'#ff4d6a';
+    const hist=(item.history||[]).slice(-8);
+    const dots=hist.length?hist.map(h=>`<div class="hdot ${h==='correct'?'c':'w'}"></div>`).join(''):'<span class="history-empty">記録なし</span>';
+    let rcls='', rdsp=item.reviewDate||'—';
+    if(item.reviewDate){const df=(new Date(item.reviewDate)-new Date(td))/86400000;if(df<0)rcls='overdue';else if(df<=3)rcls='soon';}
+    const needsRv=item.reviewDate&&item.reviewDate<=td;
+    return `<div class="card">
+      <div class="card-left-bar" style="background:${col}"></div>
+      <div class="card-main">
+        <div class="card-top">
+          <div class="card-info">
+            <div class="card-name">${item.name}</div>
+            <div class="card-meta">
+              <span class="subject-tag" style="background:${col}22;color:${col}">${item.subject}</span>
+              ${item.number?`<span class="num-tag">#${item.number}</span>`:''}
+              ${needsRv?'<span class="review-tag">🔔 復習</span>':''}
+            </div>
+          </div>
+          <span class="status-pill s-${item.status}">${item.status==='完了'?'✅':item.status==='進行中'?'🔵':'⬜'} ${item.status}</span>
+        </div>
+        <div class="card-mastery">
+          <div class="mastery-bar"><div class="mastery-fill" style="width:${m}%;background:${mc}"></div></div>
+          <div class="mastery-pct">${m}%</div>
+        </div>
+        <div class="card-history">${dots}</div>
+        <div class="card-dates">最終: <span>${item.studiedDate||'—'}</span>　次回: <span class="${rcls}">${rdsp}</span></div>
+        <div class="card-actions">
+          <button class="act-btn correct" onclick="record('${item.id}','correct')">○ 正解</button>
+          <button class="act-btn wrong" onclick="record('${item.id}','wrong')">✕ 不正解</button>
+          <button class="act-btn edit" onclick="openSheet('${item.id}')">✎</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function record(id, r) {
+  const it=items.find(i=>i.id===id); if(!it) return;
+  if(!it.history) it.history=[];
+  it.history.push(r); it.studiedDate=today();
+  const l5=it.history.slice(-5);
+  it.mastery=Math.round(l5.filter(h=>h==='correct').length/l5.length*100);
+  const streak=[...it.history].reverse().findIndex(h=>h!=='correct');
+  const s=streak===-1?it.history.length:streak;
+  const days=[1,3,7,14,30][Math.min(s,4)];
+  const nx=new Date(); nx.setDate(nx.getDate()+days);
+  it.reviewDate=nx.toISOString().split('T')[0];
+  if(it.mastery>=80) it.status='完了';
+  else if(it.status==='未着手') it.status='進行中';
+  save(); buildChips(); renderHome();
+}
+
+function openSheet(id) {
+  editingId=id;
+  const isEdit=!!id;
+  document.getElementById('sheet-title').textContent=isEdit?'論点を編集':'論点を追加';
+  document.getElementById('btn-delete').style.display=isEdit?'block':'none';
+  if(isEdit){
+    const it=items.find(i=>i.id===id);
+    document.getElementById('f-subject').value=it.subject;
+    document.getElementById('f-name').value=it.name;
+    document.getElementById('f-number').value=it.number||'';
+    document.getElementById('f-mastery').value=it.mastery||0;
+    document.getElementById('f-studied').value=it.studiedDate||today();
+    document.getElementById('f-review').value=it.reviewDate||'';
+    setSeg(null,it.status);
+  } else {
+    document.getElementById('f-subject').value=currentSubject!=='all'?currentSubject:'財務会計';
+    document.getElementById('f-name').value='';
+    document.getElementById('f-number').value='';
+    document.getElementById('f-mastery').value=0;
+    document.getElementById('f-studied').value=today();
+    document.getElementById('f-review').value='';
+    setSeg(null,'未着手');
+  }
+  document.getElementById('overlay').classList.add('open');
+}
+
+function closeSheet() { document.getElementById('overlay').classList.remove('open'); }
+
+function setSeg(btn, val) {
+  document.getElementById('f-status').value=val;
+  document.querySelectorAll('#seg .seg-btn').forEach(b=>{
+    b.classList.toggle('active', b.textContent===val);
+  });
+}
+
+function saveItem() {
+  const name=document.getElementById('f-name').value.trim();
+  if(!name){alert('論点名を入力してください');return;}
+  if(editingId){
+    const it=items.find(i=>i.id===editingId);
+    it.subject=document.getElementById('f-subject').value;
+    it.name=name; it.number=document.getElementById('f-number').value.trim();
+    it.mastery=parseInt(document.getElementById('f-mastery').value)||0;
+    it.status=document.getElementById('f-status').value;
+    it.studiedDate=document.getElementById('f-studied').value;
+    it.reviewDate=document.getElementById('f-review').value;
+  } else {
+    items.push({id:Date.now().toString(),subject:document.getElementById('f-subject').value,name,
+      number:document.getElementById('f-number').value.trim(),
+      mastery:parseInt(document.getElementById('f-mastery').value)||0,
+      status:document.getElementById('f-status').value,
+      studiedDate:document.getElementById('f-studied').value,
+      reviewDate:document.getElementById('f-review').value,history:[]});
+  }
+  save(); closeSheet(); buildChips(); renderHome();
+}
+
+function deleteItem() {
+  if(!confirm('削除しますか？')) return;
+  items=items.filter(i=>i.id!==editingId);
+  save(); closeSheet(); buildChips(); renderHome();
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+tab).classList.add('active');
+  document.getElementById('tab-'+tab).classList.add('active');
+  document.getElementById('fab').style.display=tab==='home'?'flex':'none';
+  if(tab==='graph') renderGraph();
+}
+
+function renderGraph() {
+  const maxCnt=Math.max(...SUBJECTS.map(s=>items.filter(i=>i.subject===s).length),1);
+  document.getElementById('bar-chart').innerHTML=SUBJECTS.map(s=>{
+    const cnt=items.filter(i=>i.subject===s).length;
+    const h=Math.round(cnt/maxCnt*90);
+    const col=COLS[s];
+    const short=s.replace('会計','').replace('理論','理').replace('企業','企').replace('監査','監');
+    return `<div class="bar-col"><div class="bar-val">${cnt}</div><div class="bar-fill" style="height:${h}px;background:${col}88;border-top:2px solid ${col}"></div><div class="bar-label">${short}</div></div>`;
+  }).join('');
+  document.getElementById('mastery-bars').innerHTML=SUBJECTS.map(s=>{
+    const si=items.filter(i=>i.subject===s);
+    const avg=si.length?Math.round(si.reduce((a,b)=>a+(b.mastery||0),0)/si.length):0;
+    return `<div class="progress-row"><div class="progress-name">${s.slice(0,4)}</div><div class="progress-bar"><div class="progress-fill" style="width:${avg}%;background:${COLS[s]}"></div></div><div class="progress-pct">${avg}%</div></div>`;
+  }).join('');
+  const tot=items.length||1;
+  document.getElementById('status-bars').innerHTML=['未着手','進行中','完了'].map(s=>{
+    const cnt=items.filter(i=>i.status===s).length;
+    const col=s==='完了'?'#34d87a':s==='進行中'?'#5b8dee':'#3d4460';
+    return `<div class="progress-row"><div class="progress-name">${s}</div><div class="progress-bar"><div class="progress-fill" style="width:${Math.round(cnt/tot*100)}%;background:${col}"></div></div><div class="progress-pct">${cnt}</div></div>`;
+  }).join('');
+}
+
+document.getElementById('overlay').addEventListener('click',e=>{if(e.target===document.getElementById('overlay'))closeSheet();});
+init();
+</script>
+</body>
+</html>
